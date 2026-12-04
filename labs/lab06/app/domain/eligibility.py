@@ -43,10 +43,19 @@ class EligibilityRuleGroup(CustomerEligibilityRule):
     """Последовательность правил: первый отказ, без изменения входных объектов."""
 
     def __init__(self, rules):
-        raise NotImplementedError("ЛР6: реализуйте EligibilityRuleGroup.__init__ по TASK.md")
+        try:
+            self._rules = tuple(rules)
+        except TypeError as error:
+            raise DomainError("INVALID_CONFIG") from error
+        if any(not isinstance(rule, CustomerEligibilityRule) for rule in self._rules):
+            raise DomainError("INVALID_CONFIG")
 
     def check(self, entity, context):
-        raise NotImplementedError("ЛР6: реализуйте EligibilityRuleGroup.check по TASK.md")
+        for rule in self._rules:
+            result = checked(rule.check(entity, context))
+            if not result.allowed:
+                return result
+        return CheckResult(True)
 
 
 class ChannelEligibilityRule(CustomerEligibilityRule):
