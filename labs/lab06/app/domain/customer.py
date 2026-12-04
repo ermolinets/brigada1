@@ -35,6 +35,11 @@ class Customer:
     def status(self):
         return self._status
 
+    def set_online_consent(self, value):
+        if self.status == "CLOSED":
+            raise DomainError("INVALID_STATE")
+        self._online_consent = boolean(value)
+
     def block(self):
         if self.status not in ('ACTIVE',):
             raise DomainError("INVALID_STATE")
